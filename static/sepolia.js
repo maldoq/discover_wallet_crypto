@@ -16,7 +16,7 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 
-const show = (...nodes) => result.replaceChildren(...nodes);
+const show = (...nodes) => result.replaceChildren(...nodes.filter(Boolean));
 const showError = message => show(el('p', { class: 'error', role: 'alert' }, message));
 const loading = () => show(el('p', { class: 'facts' }, 'Lecture de la blockchain…'));
 const external = (path, label) => el('a', { href: EXPLORER + path, target: '_blank', rel: 'noopener noreferrer', class: 'mono' }, label);
