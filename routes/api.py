@@ -1,9 +1,12 @@
 import threading
 
-from flask import Blueprint, current_app, jsonify
+from flask import Blueprint, current_app, jsonify, request
 
 from services.blockchain_client import BlockchainAPIError
 from services.database import get_connection
+from services.sepolia_service import SepoliaError
+from services.wallet_service import WalletError
+from routes.sepolia import clean_address
 from utils.validators import detect_chain
 
 bp = Blueprint("api", __name__, url_prefix="/api")
@@ -36,11 +39,30 @@ def _unmark_resolving(addr: str) -> None:
         _resolving.discard(addr)
 
 
+def _get_sepolia_address(address: str):
+    """Même adresse, lue sur le réseau de test : ni prix ni nom."""
+    try:
+        address = clean_address(address)
+        info = _services()["sepolia"].get_overview(address)
+    except WalletError as exc:
+        return jsonify({"error": str(exc)}), 400
+    except SepoliaError as exc:
+        return jsonify({"error": "Erreur source Sepolia", "detail": str(exc)}), 502
+    try:
+        _services()["repo"].upsert_seen(address, "eth")
+    except Exception:
+        current_app.logger.exception("Erreur SQLite (upsert_seen)")
+    return jsonify(info)
+
+
 # ----------------------------------------------------------------------
 # Route principale
 # ----------------------------------------------------------------------
 @bp.route("/address/<path:address>")
 def get_address(address: str):
+    if request.args.get("network") == "sepolia":
+        return _get_sepolia_address(address)
+
     chain = detect_chain(address)
     if chain == "unknown":
         return jsonify({"error": "Format d'adresse non reconnu"}), 400

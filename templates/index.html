@@ -165,6 +165,18 @@
     }
     .chip:hover { border-color: var(--btc-orange); color: var(--btc-orange-dark); }
 
+    .networks { display: flex; gap: 0.4rem; justify-content: center; flex-wrap: wrap; margin-bottom: 0.9rem; }
+    .networks button {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+      padding: 0.45rem 1rem; font: inherit; font-size: 0.88rem; color: var(--text); cursor: pointer;
+    }
+    .networks button:hover { border-color: var(--btc-orange); }
+    .networks button:focus-visible { outline: 2px solid var(--btc-orange-dark); outline-offset: 2px; }
+    .networks button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--surface); }
+    #results .networks { justify-content: flex-start; }
+    .networks[hidden] { display: none; }
+    .tx-hash a { color: inherit; }
+
     .tp-links {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 0.75rem; width: 100%; max-width: 940px; margin-top: 2.75rem;
@@ -469,7 +481,7 @@
       .hero form { flex-direction: column; border-radius: var(--radius); padding: 0.75rem; }
       .hero input, .hero button[type="submit"] { width: 100%; height: 48px; border-radius: var(--radius-sm); }
       .hero input { flex: none; }
-      .topbar input { min-width: 0; }
+      .topbar input, .topbar .search-shell { min-width: 0; }
       .identity { flex-direction: column; }
       .tx-item { grid-template-columns: auto 1fr; }
       .tx-amount { grid-column: 2; text-align: left; margin-top: 0.3rem; }
@@ -496,9 +508,14 @@
 
     <!-- Héro -->
     <section class="hero" id="hero">
-      <div class="hero-badge"><span class="dot"></span>BTC · BCH · ETH</div>
+      <div class="hero-badge"><span class="dot"></span>BTC · BCH · ETH · Sepolia</div>
       <h1>Explorez n'importe quelle <span>adresse crypto</span></h1>
       <p>Solde, identité et dernières transactions — en un coup d'œil.</p>
+
+      <div class="networks" role="group" aria-label="Réseau à interroger">
+        <button type="button" data-network="main">Réseau principal</button>
+        <button type="button" data-network="sepolia">Sepolia (test)</button>
+      </div>
 
       <div class="search-shell">
         <form id="hero-form" autocomplete="off">
@@ -514,6 +531,7 @@
         <span class="chip" data-addr="1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa">Exemple BTC</span>
         <span class="chip" data-addr="bitcoincash:qp3wjpa3tjlj042z2wv7hahsldgwhwy0rq9sywjpyy">Exemple BCH</span>
         <span class="chip" data-addr="0xde0B295669a9FD93d5F28D9Ec85E40f4cb697BAe">Exemple ETH</span>
+        <span class="chip" data-network="sepolia" data-addr="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045">Exemple Sepolia</span>
       </div>
 
       <nav class="tp-links" aria-label="Réseau de test Sepolia">
@@ -527,6 +545,10 @@
 
     <!-- Résultats -->
     <main class="results" id="results">
+      <div class="networks" id="result-networks" role="group" aria-label="Réseau à interroger" hidden>
+        <button type="button" data-network="main">Ethereum (réseau principal)</button>
+        <button type="button" data-network="sepolia">Sepolia (test)</button>
+      </div>
       <div id="alert-slot"></div>
 
       <div class="identity">
@@ -595,10 +617,33 @@
     }
 
     /* ------------------------------------------------------------------
+       Réseau : une adresse 0x… existe à la fois sur Ethereum et sur Sepolia
+       ------------------------------------------------------------------ */
+    let network = 'main';
+    let searchId = 0;
+    const isEth = a => /^0x[0-9a-f]{40}$/i.test(a);
+    const networkButtons = document.querySelectorAll('.networks button');
+    const resultNetworks = document.getElementById('result-networks');
+
+    function setNetwork(value) {
+      network = value === 'sepolia' ? 'sepolia' : 'main';
+      try { localStorage.setItem('network', network); } catch {}
+      networkButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.network === network)));
+      heroInput.placeholder = network === 'sepolia'
+        ? 'Entrez une adresse Sepolia (0x…)' : 'Entrez une adresse BTC, BCH ou ETH…';
+    }
+    networkButtons.forEach(b => b.addEventListener('click', () => {
+      setNetwork(b.dataset.network);
+      if (resultNetworks.contains(b)) search(topbarInput.value.trim());
+    }));
+    try { setNetwork(localStorage.getItem('network')); } catch { setNetwork('main'); }
+
+    /* ------------------------------------------------------------------
        Chips d'exemple
        ------------------------------------------------------------------ */
     document.querySelectorAll('.chip').forEach(chip => {
       chip.addEventListener('click', () => {
+        setNetwork(chip.dataset.network || 'main');
         heroInput.value = chip.dataset.addr;
         heroForm.dispatchEvent(new Event('submit', { cancelable: true }));
       });
@@ -631,6 +676,10 @@
        Recherche principale
        ------------------------------------------------------------------ */
     async function search(address) {
+      const id = ++searchId;
+      // Une adresse BTC ou BCH n'existe pas sur Sepolia.
+      if (/^(bc1|[13]|bitcoincash:|[qp])/i.test(address)) setNetwork('main');
+      resultNetworks.hidden = !isEth(address);
       showResultsView();
       topbarInput.value = address;
       heroInput.value = address;
@@ -640,8 +689,10 @@
       alertSlot.innerHTML = '';
 
       try {
-        const r = await fetch(`/api/address/${encodeURIComponent(address)}`);
+        const query = network === 'sepolia' ? '?network=sepolia' : '';
+        const r = await fetch(`/api/address/${encodeURIComponent(address)}${query}`);
         const data = await r.json();
+        if (id !== searchId) return;   // une recherche plus récente est affichée
         if (!r.ok) { renderError(data.error || `Erreur ${r.status}`, data.detail); return; }
         renderResult(data);
 
@@ -650,17 +701,17 @@
           pollTimer = setTimeout(() => pollNameOnce(address), 8000);
         }
       } catch (err) {
-        renderError('Erreur réseau', err.message);
+        if (id === searchId) renderError('Erreur réseau', err.message);
       }
     }
 
     async function pollNameOnce(address) {
-      if (current.address !== address) return;
+      if (current.address !== address || network !== 'main') return;
       try {
         const r = await fetch(`/api/address/${encodeURIComponent(address)}`);
         if (!r.ok) return;
         const data = await r.json();
-        if (current.address !== address) return;
+        if (current.address !== address || network !== 'main') return;
 
         if (data.display_name) {
           updateNameDisplay(data.display_name, data.name_source, data.chain);
@@ -712,10 +763,15 @@
       current = { address: addr, chain: chain, displayName: data.display_name || null };
 
       identityAddress.textContent = addr;
-      avatar.textContent = chain.slice(0, 3) || '?';
+      avatar.textContent = chain === 'SEPOLIA' ? 'ETH' : chain.slice(0, 3) || '?';
       document.getElementById('copy-addr').onclick = () => navigator.clipboard.writeText(addr);
 
-      updateNameDisplay(data.display_name, data.name_source, chain, data.name_resolving);
+      if (chain === 'SEPOLIA') {
+        identityName.innerHTML = 'Compte de test<span class="chain-badge">SEPOLIA</span>';
+        if (data.history_error) alertSlot.innerHTML = `<div class="alert">${escapeHtml(data.history_error)}</div>`;
+      } else {
+        updateNameDisplay(data.display_name, data.name_source, chain, data.name_resolving);
+      }
       statsGrid.innerHTML = buildStats(chain, data);
       renderTransactions(chain, data);
     }
@@ -803,6 +859,13 @@
         cards.push(card('Total reçu', `${round(d.total_received_eth)} ETH`, '', false));
         cards.push(card('Total envoyé', `${round(d.total_sent_eth)} ETH`, '', false));
         cards.push(card('Transactions', d.tx_count ?? '—', `${d.internal_tx_count ?? 0} internes`, false));
+      } else if (chain === 'SEPOLIA') {
+        const sum = v => v == null ? '—' : `${round(v)} ETH`;
+        const limit = d.truncated ? 'sur les 1 000 dernières transactions' : '';
+        cards.push(card('Solde', `${round(d.balance_eth)} ETH`, 'ETH de test, sans valeur', true));
+        cards.push(card('Total reçu', sum(d.total_received_eth), limit, false));
+        cards.push(card('Total envoyé', sum(d.total_sent_eth), limit, false));
+        cards.push(card('Transactions', d.tx_count == null ? '—' : `${d.tx_count}${d.truncated ? '+' : ''}`, `${d.nonce} envoyée${d.nonce > 1 ? 's' : ''}`, false));
       }
       return cards.join('');
     }
@@ -839,7 +902,7 @@
       txList.innerHTML = txs.map(tx => {
         const direction = detectDirection(tx, d.address);
         let amount;
-        if (chain === 'ETH') {
+        if (chain === 'ETH' || chain === 'SEPOLIA') {
           amount = `${round(tx.value_eth)} ETH`;
         } else if (chain === 'BCH') {
           amount = `${round(tx.value_bch)} BCH`;
@@ -848,14 +911,18 @@
         }
         const hash = tx.hash || '';
         const hashShort = hash ? `${hash.slice(0, 10)}…${hash.slice(-6)}` : '—';
+        const label = chain === 'SEPOLIA' && hash
+          ? `<a href="https://sepolia.etherscan.io/tx/${encodeURIComponent(hash)}" target="_blank" rel="noopener noreferrer">${escapeHtml(hashShort)}</a>`
+          : escapeHtml(hashShort);
+        const failed = chain === 'SEPOLIA' && tx.success === false ? ' · échec' : '';
         const when = tx.datetime ? new Date(tx.datetime).toLocaleString('fr-FR') : '—';
 
         return `
           <li class="tx-item">
             <div class="tx-icon ${direction}">${direction === 'in' ? '↓' : direction === 'out' ? '↑' : '·'}</div>
             <div class="tx-main">
-              <div class="tx-hash" title="${escapeHtml(hash)}">${escapeHtml(hashShort)}</div>
-              <div class="tx-meta">${escapeHtml(when)}</div>
+              <div class="tx-hash" title="${escapeHtml(hash)}">${label}</div>
+              <div class="tx-meta">${escapeHtml(when + failed)}</div>
             </div>
             <div class="tx-amount">${escapeHtml(String(amount))}</div>
           </li>`;

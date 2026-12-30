@@ -2,6 +2,10 @@
 
 Application Flask qui affiche le solde et les transactions d'une adresse Bitcoin, Bitcoin Cash ou Ethereum. Une partie est consacrée à **Sepolia**, le réseau de test d'Ethereum.
 
+## Recherche
+
+Une adresse `0x…` existe à la fois sur Ethereum et sur Sepolia. Choisissez le réseau au-dessus de la barre de recherche, ou changez-en au-dessus du résultat. API : `GET /api/address/<adresse>?network=sepolia`.
+
 ## Pages Sepolia
 
 | Page | Adresse | Rôle |

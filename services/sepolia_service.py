@@ -1,4 +1,5 @@
 """Lecture du réseau de test Sepolia : soldes, transactions, destinataires."""
+import time
 from datetime import datetime, timezone
 from decimal import Decimal
 
@@ -21,6 +22,7 @@ def format_eth(wei: int) -> str:
 class SepoliaService:
     CHAIN_ID = 11155111
     MAX_TX = 1000
+    CACHE_SECONDS = 15
 
     def __init__(self, session=None):
         self.http = session or requests.Session()
@@ -62,12 +64,23 @@ class SepoliaService:
 
     # --- Indexeur : historique ------------------------------------------
     def _history(self, address: str) -> list[dict]:
+        """Historique récent, avec un second essai si l'indexeur échoue."""
+        try:
+            return self._fetch_history(address)
+        except SepoliaError:
+            time.sleep(0.5)
+            return self._fetch_history(address)
+
+    def _fetch_history(self, address: str) -> list[dict]:
         try:
             r = self.http.get(
                 Config.SEPOLIA_INDEXER_URL,
                 params={
                     "module": "account", "action": "txlist", "address": address,
                     "page": 1, "offset": self.MAX_TX, "sort": "desc",
+                    # Le cache de l'indexeur peut garder une vieille réponse plus de
+                    # 20 min : ce paramètre en demande une nouvelle toutes les 15 s.
+                    "_": int(time.time() // self.CACHE_SECONDS),
                 },
                 timeout=Config.SEPOLIA_TIMEOUT,
             )
@@ -97,6 +110,32 @@ class SepoliaService:
     def get_transactions(self, address: str, limit: int = 20) -> list[dict]:
         rows = self._history(address)[:limit]
         return [self._normalize(tx, address) for tx in rows]
+
+    def get_overview(self, address: str, limit: int = 20) -> dict:
+        """Compte au format de la recherche générale (accueil)."""
+        data = {**self.get_account(address), "chain": "sepolia"}
+        try:
+            rows = self._history(address)
+        except SepoliaError as exc:
+            # Le solde reste utile même si l'indexeur est en panne.
+            return {**data, "transactions": [], "history_error": str(exc)}
+        txs = [self._normalize(row, address) for row in rows]
+        me = address.lower()
+
+        def total(side: str) -> str:
+            return format_eth(sum(
+                tx["value_wei"] for tx in txs
+                if tx["success"] and (tx[side] or "").lower() == me
+            ))
+
+        return {
+            **data,
+            "transactions": txs[:limit],
+            "tx_count": len(txs),
+            "total_received_eth": total("to"),
+            "total_sent_eth": total("from"),
+            "truncated": len(rows) >= self.MAX_TX,
+        }
 
     def get_recipients(self, address: str) -> dict:
         """Regroupe par destinataire les envois d'ETH réussis."""

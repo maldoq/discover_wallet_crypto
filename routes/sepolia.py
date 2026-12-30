@@ -17,7 +17,7 @@ def _service():
     return current_app.extensions["services"]["sepolia"]
 
 
-def _clean_address(address: str) -> str:
+def clean_address(address: str) -> str:
     """Valide le format, et le checksum si la casse est mixte."""
     address = address.strip()
     if not ETH_RE.match(address):
@@ -53,7 +53,7 @@ def create_page():
 # --- API -----------------------------------------------------------------
 @bp.get("/api/compte/<address>")
 def account(address: str):
-    address = _clean_address(address)
+    address = clean_address(address)
     data = _service().get_account(address)
     try:
         data["transactions"] = _service().get_transactions(address)
@@ -66,7 +66,7 @@ def account(address: str):
 
 @bp.get("/api/destinataires/<address>")
 def recipients(address: str):
-    return jsonify(_service().get_recipients(_clean_address(address)))
+    return jsonify(_service().get_recipients(clean_address(address)))
 
 
 @bp.post("/api/portefeuille")

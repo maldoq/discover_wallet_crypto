@@ -7,6 +7,7 @@ import unittest
 os.environ["DB_PATH"] = os.path.join(tempfile.mkdtemp(), "test.db")
 os.environ["SCRAPER_ENABLED"] = "false"
 
+import requests
 from eth_account import Account
 
 from app import create_app
@@ -84,6 +85,32 @@ class RoutesTest(unittest.TestCase):
         self.assertEqual(self.post("court").status_code, 400)
         self.assertEqual(self.post(None).status_code, 400)
         self.assertEqual(self.post().status_code, 429)
+
+    def test_general_search_on_sepolia(self):
+        s = self.app.extensions["services"]["sepolia"]
+        s.get_account = lambda a: {"address": a, "balance_eth": "1", "nonce": 2}
+        s._history = lambda a: [tx(ME, BOB, 10**16), tx(EVE, ME, 10**18), tx(ME, EVE, 10**18, "1")]
+        r = self.client.get(f"/api/address/{ME}?network=sepolia")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual((r.json["chain"], r.json["tx_count"], r.json["total_sent_eth"], r.json["total_received_eth"]),
+                         ("sepolia", 3, "0.01", "1"))
+        self.assertNotIn("balance_usd", r.json)
+        for bad in ("1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa", BOB[:-1] + "D"):
+            self.assertEqual(self.client.get(f"/api/address/{bad}?network=sepolia").status_code, 400)
+
+    def test_history_avoids_stale_cache_and_retries(self):
+        class Http:
+            calls = 0
+
+            def get(self, url, params, timeout):
+                self.params = params
+                self.calls += 1
+                raise requests.ConnectionError
+        s = SepoliaService(Http())
+        with self.assertRaises(SepoliaError):
+            s._history(ME)
+        self.assertIn("_", s.http.params)
+        self.assertEqual(s.http.calls, 2)
 
     def test_history_down_keeps_balance(self):
         s = self.app.extensions["services"]["sepolia"]
