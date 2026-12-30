@@ -61,11 +61,12 @@
     .topbar .brand {
       font-weight: 700; color: var(--btc-orange);
       font-size: 1rem; white-space: nowrap; letter-spacing: -.01em;
+      text-decoration: none;
     }
 
     /* Enveloppe de recherche (pour positionner les suggestions) */
     .search-shell { position: relative; flex: 1; }
-    .hero .search-shell { max-width: 640px; width: 100%; }
+    .hero .search-shell { flex: none; max-width: 640px; width: 100%; }
 
     .topbar form {
       display: flex; gap: 0.5rem; align-items: center;
@@ -163,6 +164,20 @@
       cursor: pointer; transition: all .15s;
     }
     .chip:hover { border-color: var(--btc-orange); color: var(--btc-orange-dark); }
+
+    .tp-links {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.75rem; width: 100%; max-width: 940px; margin-top: 2.75rem;
+    }
+    .tp-links h2 { grid-column: 1 / -1; font-size: 1.05rem; margin: 0; text-align: center; }
+    .tp-links a {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1rem 1.1rem;
+      color: var(--text); text-decoration: none; transition: border-color .15s;
+    }
+    .tp-links a:hover, .tp-links a:focus-visible { border-color: var(--btc-orange); outline: none; }
+    .tp-links strong { display: block; margin-bottom: 0.2rem; }
+    .tp-links span { color: var(--text-muted); font-size: 0.85rem; }
 
     /* ------------------------------------------------------------------
        Suggestions dropdown
@@ -466,7 +481,7 @@
     <!-- Barre compacte -->
     <header class="topbar" id="topbar">
       <div class="topbar-inner">
-        <span class="brand">₿ Explorer</span>
+        <a class="brand" href="/">₿ Explorer</a>
         <div class="search-shell">
           <form id="topbar-form" autocomplete="off">
             <input type="text" id="topbar-input" placeholder="Rechercher une adresse…" spellcheck="false">
@@ -498,6 +513,14 @@
         <span class="chip" data-addr="bitcoincash:qp3wjpa3tjlj042z2wv7hahsldgwhwy0rq9sywjpyy">Exemple BCH</span>
         <span class="chip" data-addr="0xde0B295669a9FD93d5F28D9Ec85E40f4cb697BAe">Exemple ETH</span>
       </div>
+
+      <nav class="tp-links" aria-label="Réseau de test Sepolia">
+        <h2>Réseau de test Sepolia</h2>
+        <a href="/sepolia/mon-adresse"><strong>Mon adresse</strong><span>Mon adresse et le nombre d'ETH que je détiens</span></a>
+        <a href="/sepolia/solde"><strong>Consulter un solde</strong><span>Le nombre d'ETH d'une adresse quelconque</span></a>
+        <a href="/sepolia/destinataires"><strong>Mes destinataires</strong><span>Les adresses à qui j'ai envoyé des ETH</span></a>
+        <a href="/sepolia/creer"><strong>Créer une adresse</strong><span>Une nouvelle adresse et sa clé privée</span></a>
+      </nav>
     </section>
 
     <!-- Résultats -->

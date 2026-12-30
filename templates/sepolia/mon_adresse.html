@@ -1,0 +1,17 @@
+{% extends "sepolia/base.html" %}
+{% block title %}Mon adresse{% endblock %}
+{% block content %}
+<h1>Mon adresse</h1>
+<div id="result" data-view="mine" aria-live="polite"></div>
+<details class="change" id="change">
+  <summary>Choisir mon adresse</summary>
+  <form id="address-form" novalidate>
+    <label for="address">Mon adresse publique</label>
+    <div class="row">
+      <input id="address" name="address" spellcheck="false" autocomplete="off" placeholder="0x…" required>
+      <button type="submit">Enregistrer</button>
+    </div>
+    <p class="hint">Elle est gardée dans ce navigateur. N'entrez jamais votre clé privée ici.</p>
+  </form>
+</details>
+{% endblock %}

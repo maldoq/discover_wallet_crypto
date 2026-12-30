@@ -25,6 +25,24 @@ class Config:
     # --- Ethereum RPC (ENS, optionnel) ---
     ETH_RPC_URL = os.getenv("ETH_RPC_URL", "")
 
+    # --- Sepolia (réseau de test) ---
+    # Adresse publique affichée par défaut sur « Mon adresse ».
+    SEPOLIA_ADDRESS = os.getenv("SEPOLIA_ADDRESS", "").strip()
+    SEPOLIA_RPC_URLS = [
+        url.strip()
+        for url in os.getenv(
+            "SEPOLIA_RPC_URLS",
+            "https://ethereum-sepolia-rpc.publicnode.com,https://sepolia.drpc.org",
+        ).split(",")
+        if url.strip()
+    ]
+    # Tout indexeur compatible avec l'API Etherscan (module=account&action=txlist).
+    SEPOLIA_INDEXER_URL = os.getenv(
+        "SEPOLIA_INDEXER_URL",
+        "https://api.routescan.io/v2/network/testnet/evm/11155111/etherscan/api",
+    )
+    SEPOLIA_TIMEOUT = int(os.getenv("SEPOLIA_TIMEOUT", "12"))
+
     # --- Etherscan (nametags, optionnel) ---
     ETHERSCAN_API_KEY = os.getenv("ETHERSCAN_API_KEY", "")
 

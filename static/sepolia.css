@@ -1,0 +1,74 @@
+:root {
+  --accent: #b85c00; --accent-dark: #964b00; --soft: #fff4e5;
+  --bg: #f7f8fa; --surface: #fff; --border: #dfe3e8;
+  --text: #101214; --muted: #59616e; --error: #991b1b; --ok: #08704f;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 1rem; }
+.bar { background: var(--surface); border-bottom: 1px solid var(--border); }
+.bar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.5rem; padding-block: .6rem; }
+.brand { color: var(--accent); font-weight: 700; text-decoration: none; }
+nav { display: flex; flex-wrap: wrap; gap: .25rem; }
+nav a { color: var(--muted); text-decoration: none; padding: .35rem .7rem; border-radius: 8px; font-size: .92rem; }
+nav a:hover { color: var(--text); background: var(--bg); }
+nav a[aria-current] { color: var(--accent-dark); background: var(--soft); font-weight: 600; }
+main.wrap { padding-block: 2rem 4rem; }
+.network { margin: 0 0 .25rem; color: var(--accent-dark); font-weight: 600; font-size: .9rem; }
+h1 { margin: 0 0 1rem; font-size: 1.9rem; line-height: 1.2; }
+h2 { font-size: 1.15rem; margin: 2rem 0 .75rem; }
+p { margin: 0 0 1rem; max-width: 65ch; }
+label { display: block; font-weight: 600; margin: 1rem 0 .35rem; }
+input {
+  width: 100%; height: 46px; padding: 0 .9rem; font: inherit; color: inherit;
+  background: var(--surface); border: 1px solid #aab2bd; border-radius: 10px;
+}
+.row { display: flex; gap: .6rem; }
+.row input { flex: 1; min-width: 0; font-family: Consolas, Menlo, monospace; font-size: .92rem; }
+button, .button {
+  font: inherit; font-weight: 600; cursor: pointer; border-radius: 10px; min-height: 46px;
+  padding: 0 1.2rem; border: 1px solid var(--accent); background: var(--accent); color: #fff;
+  display: inline-flex; align-items: center; text-decoration: none; white-space: nowrap;
+}
+button:hover, .button:hover { background: var(--accent-dark); }
+button:disabled { opacity: .55; cursor: wait; }
+button.plain { background: var(--surface); color: var(--accent-dark); border-color: var(--border); }
+button.plain:hover { border-color: var(--accent); }
+button.small { min-height: 34px; padding: 0 .8rem; font-size: .88rem; }
+:focus-visible { outline: 3px solid #f2a24a; outline-offset: 2px; }
+#wallet-form { max-width: 460px; }
+#wallet-form button { margin-top: 1.25rem; }
+.hint { color: var(--muted); font-size: .9rem; margin: .4rem 0 0; }
+#result { margin-top: 1.5rem; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.4rem; }
+.balance { font-size: 2.3rem; font-weight: 700; line-height: 1.15; margin: 0; overflow-wrap: anywhere; }
+.mono { font-family: Consolas, Menlo, monospace; font-size: .92rem; overflow-wrap: anywhere; }
+.address-line { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .9rem; }
+.facts { color: var(--muted); margin: .9rem 0 0; }
+.error { background: #fdecec; color: var(--error); border: 1px solid #f3b9b9; border-radius: 10px; padding: .85rem 1rem; margin: 0; max-width: none; }
+.warning { background: var(--soft); border: 1px solid #f0cd9f; border-radius: 10px; padding: .85rem 1rem; max-width: none; }
+.table { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .75rem 1rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+tbody tr:last-child td { border-bottom: 0; }
+th { font-size: .88rem; color: var(--muted); }
+td.amount, th.amount { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+td ul { list-style: none; margin: .35rem 0 0; padding: 0; font-size: .88rem; }
+a { color: var(--accent-dark); }
+.change { margin-top: 1.5rem; }
+summary { cursor: pointer; font-weight: 600; color: var(--accent-dark); }
+dl { margin: 0; }
+dt { font-weight: 600; margin-top: 1.1rem; }
+dt:first-child { margin-top: 0; }
+dd { margin: .25rem 0 0; }
+.actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.4rem; }
+ol { padding-left: 1.3rem; } li { margin-bottom: .4rem; }
+[hidden] { display: none !important; }
+@media (max-width: 560px) {
+  #address-form .row { flex-direction: column; } .row input { flex: none; }
+  table { min-width: 620px; } .row button { justify-content: center; }
+  .balance { font-size: 1.8rem; }
+}

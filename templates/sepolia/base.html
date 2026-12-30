@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · Sepolia</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='sepolia.css') }}">
+</head>
+<body data-my-address="{{ my_address }}">
+  {% macro link(endpoint, label) -%}
+  <a href="{{ url_for('sepolia.' ~ endpoint) }}"{% if request.endpoint == 'sepolia.' ~ endpoint %} aria-current="page"{% endif %}>{{ label }}</a>
+  {%- endmacro %}
+  <header class="bar">
+    <div class="wrap">
+      <a class="brand" href="/">₿ Explorer</a>
+      <nav aria-label="Sepolia">
+        {{ link('my_address_page', 'Mon adresse') }}
+        {{ link('balance_page', 'Consulter un solde') }}
+        {{ link('recipients_page', 'Mes destinataires') }}
+        {{ link('create_page', 'Créer une adresse') }}
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <p class="network">Réseau de test Sepolia</p>
+    {% block content %}{% endblock %}
+  </main>
+  <script type="module" src="{{ url_for('static', filename='sepolia.js') }}"></script>
+</body>
+</html>

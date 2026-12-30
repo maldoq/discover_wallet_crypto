@@ -1,0 +1,15 @@
+{% extends "sepolia/base.html" %}
+{% block title %}Créer une adresse{% endblock %}
+{% block content %}
+<h1>Créer une adresse</h1>
+<p>L'application tire une clé privée au hasard, puis en calcule l'adresse. Elle ne garde aucune copie de la clé.</p>
+<form id="wallet-form" novalidate>
+  <label for="password">Mot de passe du fichier chiffré</label>
+  <input id="password" type="password" autocomplete="new-password" minlength="12" maxlength="256" required>
+  <p class="hint">12 caractères minimum. Sans lui, le fichier est inutilisable.</p>
+  <label for="confirm">Confirmez le mot de passe</label>
+  <input id="confirm" type="password" autocomplete="new-password" maxlength="256" required>
+  <button type="submit">Créer mon adresse</button>
+</form>
+<div id="result" data-view="create" aria-live="polite"></div>
+{% endblock %}

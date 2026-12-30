@@ -4,6 +4,7 @@ from flask import Flask, render_template
 
 from config import Config
 from routes.api import bp as api_bp
+from routes.sepolia import bp as sepolia_bp, limiter
 from services.address_repository import AddressRepository
 from services.bch_service import BchService
 from services.blockchain_client import BlockchainInfoClient
@@ -13,6 +14,7 @@ from services.eth_service import EthService
 from services.identity_service import IdentityService
 from services.price_service import PriceService
 from services.scraper_service import BlockchainComScraper
+from services.sepolia_service import SepoliaService
 from services.tag_service import TagService
 
 
@@ -42,6 +44,7 @@ def create_app() -> Flask:
         "bch": BchService(client),
         "eth": EthService(client),
         "price": PriceService(),
+        "sepolia": SepoliaService(),
         "tags": tag_service,
         "identity": identity,
         "repo": repo,
@@ -49,6 +52,8 @@ def create_app() -> Flask:
     }
 
     app.register_blueprint(api_bp)
+    limiter.init_app(app)
+    app.register_blueprint(sepolia_bp)
 
     @app.route("/")
     def index():

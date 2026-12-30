@@ -1,0 +1,13 @@
+{% extends "sepolia/base.html" %}
+{% block title %}Consulter un solde{% endblock %}
+{% block content %}
+<h1>Consulter un solde</h1>
+<form id="address-form" novalidate>
+  <label for="address">Adresse Ethereum</label>
+  <div class="row">
+    <input id="address" name="address" spellcheck="false" autocomplete="off" placeholder="0x…" required>
+    <button type="submit">Consulter</button>
+  </div>
+</form>
+<div id="result" data-view="balance" aria-live="polite"></div>
+{% endblock %}

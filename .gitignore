@@ -1,0 +1,18 @@
+# Environnements virtuels
+env/
+venv/
+.venv/
+
+# Cache Python
+__pycache__/
+*.py[cod]
+
+# Fichiers générés
+*.log
+*.sqlite3
+
+# Variables d'environnement
+.env
+
+# Clés de portefeuille : ne jamais les publier
+keystore-*.json
